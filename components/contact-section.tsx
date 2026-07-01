@@ -115,7 +115,7 @@ export function ContactSection({ className, autoStart = false }: ContactSectionP
       <div className="relative hidden min-h-[30vh] flex-1 bg-black lg:block lg:w-1/2">
         <div className="absolute bottom-10 left-8 h-[32%] w-[22%] lg:bottom-14 lg:left-12">
           <ImageWithSkeleton
-            src="/image5.jpeg"
+            src="/image5.webp"
             alt="Studio artwork"
             fill
             className="object-contain object-left-bottom"
