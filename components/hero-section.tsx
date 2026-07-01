@@ -1,8 +1,10 @@
 "use client";
 
 import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Appear } from "@/components/appear";
 import { ImageWithSkeleton } from "@/components/image-with-skeleton";
+import { TextWithSkeleton } from "@/components/text-with-skeleton";
 import {
   defaultHeadline,
   heroImages,
@@ -122,6 +124,7 @@ export function HeroSection({
   const isFirstHeadlineRender = useRef(true);
   const headlineTimelineRef = useRef<gsap.core.Timeline | null>(null);
   const isHeadlineHiddenRef = useRef(false);
+  const [showHeadlineSkeleton, setShowHeadlineSkeleton] = useState(true);
 
   const setHoveredImage = (imageId: number | null) => {
     setHoveredImageState(imageId);
@@ -167,6 +170,14 @@ export function HeroSection({
   const activeHeroImage = isLargeScreen ? hoveredImage : null;
 
   useEffect(() => {
+    if (isLargeScreen) return;
+
+    const timeout = window.setTimeout(() => setShowHeadlineSkeleton(false), 420);
+
+    return () => window.clearTimeout(timeout);
+  }, [isLargeScreen]);
+
+  useEffect(() => {
     if (!isLargeScreen) return;
     if (isHeadlineHiddenRef.current && activeHeroImage === null) return;
 
@@ -190,7 +201,16 @@ export function HeroSection({
       gsap
         .timeline({ defaults: { ease: "power2.out" } })
         .to(containerEl, { autoAlpha: 1, duration: 1.2 }, 0)
-        .to(defaultEl, { autoAlpha: 1, y: 0, duration: 1.35 }, 0.18);
+        .to(
+          defaultEl,
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 1.35,
+            onStart: () => setShowHeadlineSkeleton(false),
+          },
+          0.18,
+        );
 
       return;
     }
@@ -275,6 +295,16 @@ export function HeroSection({
         ref={headlineContainerRef}
         className="relative z-30 mx-auto mb-10 w-full max-w-md lg:fixed lg:left-12 lg:top-1/2 lg:mb-0 lg:mx-0"
       >
+        {showHeadlineSkeleton && (
+          <div
+            className="absolute inset-0 z-10 flex flex-col gap-3 pointer-events-none lg:max-w-md"
+            aria-hidden
+          >
+            <Skeleton className="h-6 w-full rounded-sm bg-black/5 sm:h-7 md:h-8" />
+            <Skeleton className="h-6 w-[88%] rounded-sm bg-black/5 sm:h-7 md:h-8" />
+            <Skeleton className="h-6 w-[72%] rounded-sm bg-black/5 sm:h-7 md:h-8" />
+          </div>
+        )}
         <h1
           ref={defaultHeadlineRef}
           className="text-center text-lg font-normal leading-tight tracking-tight opacity-80 sm:text-xl md:text-2xl lg:text-justify"
@@ -333,12 +363,14 @@ export function HeroSection({
                 </div>
               </div>
               <div className="mt-4 px-1 sm:px-2">
-                <h2 className="mb-2 text-base font-medium opacity-80">
-                  {image.title}
-                </h2>
-                <p className="text-sm leading-relaxed opacity-80 sm:text-base text-justify">
-                  {image.note}
-                </p>
+                <TextWithSkeleton lines={1} delay={index * 0.08} className="mb-2">
+                  <h2 className="text-base font-medium opacity-80">{image.title}</h2>
+                </TextWithSkeleton>
+                <TextWithSkeleton lines={3} delay={index * 0.08 + 0.06}>
+                  <p className="text-sm leading-relaxed opacity-80 sm:text-base text-justify">
+                    {image.note}
+                  </p>
+                </TextWithSkeleton>
               </div>
             </Link>
           </Card>

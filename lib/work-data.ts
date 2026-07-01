@@ -3,7 +3,6 @@ import img0659 from "@/app/art/IMG_0659 2.jpeg";
 import img0763 from "@/app/art/IMG_0763.jpeg";
 import img0764 from "@/app/art/IMG_0764.jpeg";
 import img0766 from "@/app/art/IMG_0766.jpeg";
-import img0769 from "@/app/art/IMG_0769.jpeg";
 import img0770 from "@/app/art/IMG_0770.jpeg";
 import img0771 from "@/app/art/IMG_0771.jpeg";
 import img0772 from "@/app/art/IMG_0772.jpeg";
@@ -46,7 +45,6 @@ const persianGardensImages: WorkImage[] = [
   { src: img0771, alt: "Persian Gardens — IMG_0771" },
   { src: img0772, alt: "Persian Gardens — IMG_0772" },
   { src: img0773, alt: "Persian Gardens — IMG_0773" },
-  { src: img0769, alt: "Persian Gardens — IMG_0769" },
 ];
 
 const persianGardensDescription: ArtworkDescription = {

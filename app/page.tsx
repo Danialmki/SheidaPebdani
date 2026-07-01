@@ -4,6 +4,7 @@ import { AboutSection } from "@/components/about-section";
 import { Appear } from "@/components/appear";
 import { HeroSection } from "@/components/hero-section";
 import { MobileNavMenu } from "@/components/mobile-nav-menu";
+import { TextWithSkeleton } from "@/components/text-with-skeleton";
 import { getPageBackground } from "@/lib/hero-data";
 import { navLinks, siteName } from "@/lib/nav-links";
 import Link from "next/link";
@@ -100,12 +101,14 @@ export default function Home() {
       >
         <Appear triggerOnLoad duration={1.2} y={-6} className="w-full">
           <div className="flex items-center justify-between md:justify-start px-4 sm:px-6 lg:px-12 h-12">
-          <Link
-            href="/"
-            className="text-sm sm:text-base font-normal opacity-75 hover:opacity-60 transition-opacity duration-500 ease-in-out"
-          >
-            {siteName}
-          </Link>
+          <TextWithSkeleton lines={1} className="text-sm sm:text-base font-normal opacity-75">
+            <Link
+              href="/"
+              className="hover:opacity-60 transition-opacity duration-500 ease-in-out"
+            >
+              {siteName}
+            </Link>
+          </TextWithSkeleton>
 
           <div className="hidden md:flex gap-8 lg:gap-10 items-center md:ml-12 lg:ml-16">
             {navLinks.map(({ label, href }) => (
@@ -175,7 +178,7 @@ export default function Home() {
         y={10}
         className="hidden lg:flex fixed bottom-0 left-0 pl-4 pb-4 flex-col gap-0 z-40"
       >
-        {cities.map((city) => (
+        {cities.map((city, index) => (
           <div key={city.name} className="flex flex-col items-start">
             <button
               type="button"
@@ -195,7 +198,11 @@ export default function Home() {
                 </span>
                 <span>]</span>
               </span>
-              <span className="ml-0.5">{city.name}</span>
+              <span className="ml-0.5">
+                <TextWithSkeleton as="span" lines={1} delay={0.2 + index * 0.05}>
+                  {city.name}
+                </TextWithSkeleton>
+              </span>
             </button>
             {activeCity === city.name && (
               <span

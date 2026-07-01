@@ -105,10 +105,9 @@ export function WorkSection({ className, onArtworkChange }: WorkSectionProps) {
     if (!imageEls.length) return;
 
     imagesTimelineRef.current?.kill();
-    gsap.set(imageEls, { autoAlpha: 0, y: 14, scale: 0.985 });
+    gsap.set(imageEls, { autoAlpha: 1, y: 14, scale: 0.985 });
 
     imagesTimelineRef.current = gsap.timeline().to(imageEls, {
-      autoAlpha: 1,
       y: 0,
       scale: 1,
       duration: 1,
@@ -264,7 +263,7 @@ export function WorkSection({ className, onArtworkChange }: WorkSectionProps) {
                   <div
                     key={`${activeArtworkId}-${index}`}
                     data-work-image
-                    className={`relative w-[min(420px,98vw)] lg:w-[min(336px,42vw)] aspect-4/3 overflow-hidden rounded-sm shrink-0 invisible ${smoothTransition}`}
+                    className={`relative w-[min(420px,98vw)] lg:w-[min(336px,42vw)] aspect-4/3 overflow-hidden rounded-sm shrink-0 ${smoothTransition}`}
                   >
                     <ImageWithSkeleton
                       src={image.src}
@@ -272,6 +271,7 @@ export function WorkSection({ className, onArtworkChange }: WorkSectionProps) {
                       fill
                       className="object-cover"
                       sizes="(max-width: 1024px) 98vw, 336px"
+                      skeletonClassName="bg-black/5"
                     />
                   </div>
                 ))}
