@@ -1,7 +1,6 @@
 "use client";
 
 import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Appear } from "@/components/appear";
 import { ImageWithSkeleton } from "@/components/image-with-skeleton";
 import { TextWithSkeleton } from "@/components/text-with-skeleton";
@@ -124,7 +123,6 @@ export function HeroSection({
   const isFirstHeadlineRender = useRef(true);
   const headlineTimelineRef = useRef<gsap.core.Timeline | null>(null);
   const isHeadlineHiddenRef = useRef(false);
-  const [showHeadlineSkeleton, setShowHeadlineSkeleton] = useState(true);
 
   const setHoveredImage = (imageId: number | null) => {
     setHoveredImageState(imageId);
@@ -140,7 +138,7 @@ export function HeroSection({
     const headlineEl = headlineContainerRef.current;
     if (!aboutEl || !headlineEl) return;
 
-    gsap.set(headlineEl, { autoAlpha: 1, display: "block" });
+    gsap.set(headlineEl, { autoAlpha: 0, display: "none" });
 
     const trigger = ScrollTrigger.create({
       trigger: aboutEl,
@@ -150,12 +148,11 @@ export function HeroSection({
       onUpdate: (self) => {
         if (hoveredImage !== null) return;
 
-        const opacity = 1 - self.progress;
-        isHeadlineHiddenRef.current = opacity <= 0.05;
+        isHeadlineHiddenRef.current = 1 - self.progress <= 0.05;
 
         gsap.set(headlineEl, {
-          autoAlpha: opacity,
-          display: opacity > 0 ? "block" : "none",
+          autoAlpha: 0,
+          display: "none",
         });
       },
     });
@@ -170,47 +167,24 @@ export function HeroSection({
   const activeHeroImage = isLargeScreen ? hoveredImage : null;
 
   useEffect(() => {
-    if (isLargeScreen) return;
-
-    const timeout = window.setTimeout(() => setShowHeadlineSkeleton(false), 420);
-
-    return () => window.clearTimeout(timeout);
-  }, [isLargeScreen]);
-
-  useEffect(() => {
     if (!isLargeScreen) return;
     if (isHeadlineHiddenRef.current && activeHeroImage === null) return;
 
-    const defaultEl = defaultHeadlineRef.current;
     const containerEl = headlineContainerRef.current;
     const headlineEls = imageHeadlineRefs.current;
 
-    if (!defaultEl || !containerEl || headlineEls.length < heroImages.length) return;
+    if (!containerEl || headlineEls.length < heroImages.length) return;
 
     if (isFirstHeadlineRender.current) {
       isFirstHeadlineRender.current = false;
       gsap.set(containerEl, {
         autoAlpha: 0,
+        display: "none",
         maxWidth: "28rem",
         top: "50%",
         yPercent: -50,
       });
-      gsap.set(defaultEl, { autoAlpha: 0, y: 8 });
       headlineEls.forEach((el) => el && gsap.set(el, { autoAlpha: 0 }));
-
-      gsap
-        .timeline({ defaults: { ease: "power2.out" } })
-        .to(containerEl, { autoAlpha: 1, duration: 1.2 }, 0)
-        .to(
-          defaultEl,
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: 1.35,
-            onStart: () => setShowHeadlineSkeleton(false),
-          },
-          0.18,
-        );
 
       return;
     }
@@ -228,8 +202,6 @@ export function HeroSection({
       defaults: { ease: "power1.inOut", duration: 0.35 },
     });
 
-    timeline.to(defaultEl, { autoAlpha: showInfo ? 0 : 1 }, showInfo ? 0.2 : 0);
-
     heroImages.forEach((image, index) => {
       const el = headlineEls[index];
       if (!el) return;
@@ -240,6 +212,8 @@ export function HeroSection({
     timeline.to(
       containerEl,
       {
+        autoAlpha: showInfo ? 1 : 0,
+        display: showInfo ? "block" : "none",
         maxWidth: showInfo ? "36rem" : "28rem",
         top: showInfo ? "32%" : "50%",
         yPercent: showInfo ? 0 : -50,
@@ -293,22 +267,9 @@ export function HeroSection({
     >
       <div
         ref={headlineContainerRef}
-        className="relative z-30 mx-auto mb-10 w-full max-w-md lg:fixed lg:left-12 lg:top-1/2 lg:mb-0 lg:mx-0"
+        className="relative z-30 mx-auto mb-10 hidden w-full max-w-md lg:fixed lg:left-12 lg:top-1/2 lg:mb-0 lg:mx-0 lg:block"
       >
-        {showHeadlineSkeleton && (
-          <div
-            className="absolute inset-0 z-10 flex flex-col gap-3 pointer-events-none lg:max-w-md"
-            aria-hidden
-          >
-            <Skeleton className="h-6 w-full rounded-sm bg-black/5 sm:h-7 md:h-8" />
-            <Skeleton className="h-6 w-[88%] rounded-sm bg-black/5 sm:h-7 md:h-8" />
-            <Skeleton className="h-6 w-[72%] rounded-sm bg-black/5 sm:h-7 md:h-8" />
-          </div>
-        )}
-        <h1
-          ref={defaultHeadlineRef}
-          className="text-center text-lg font-normal leading-tight tracking-tight opacity-80 sm:text-xl md:text-2xl lg:text-justify"
-        >
+        <h1 ref={defaultHeadlineRef} className="hidden">
           {defaultHeadline}
         </h1>
 
